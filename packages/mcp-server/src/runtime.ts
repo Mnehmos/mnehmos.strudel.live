@@ -29,6 +29,7 @@ import {
 } from "@mnehmos/strudel-live-engine";
 import {
   type MusicPlan,
+  type PatchChange,
   type PerformancePatch,
   type PerformanceState,
   type SpeechIntent,
@@ -405,16 +406,53 @@ export class LiveToolRuntime {
   }
 
   trackManage(input: {
-    action: "add" | "remove" | "set_pattern" | "set_strudel" | "set_gain" | "mute" | "unmute" | "solo" | "unsolo";
+    action:
+      | "add"
+      | "remove"
+      | "set_pattern"
+      | "set_strudel"
+      | "set_gain"
+      | "mute"
+      | "unmute"
+      | "solo"
+      | "unsolo"
+      | "batch";
     track_id?: string;
     deck_id?: "A" | "B";
     track?: unknown;
     pattern?: string;
     strudel?: unknown;
     gain?: number;
+    changes?: unknown[];
+    mode?: "apply" | "queue" | "validate" | "preview";
+    intent?: string;
     apply_at?: PerformancePatch["apply_at"];
-  }): PerformanceState {
+  }): unknown {
     const apply_at = input.apply_at ?? "next_bar";
+    if (input.action === "batch") {
+      if (!Array.isArray(input.changes) || input.changes.length === 0) {
+        throw new Error("changes required for track batch");
+      }
+      const patch: PerformancePatch = {
+        type: "performance_patch",
+        intent: input.intent ?? `track batch ${input.changes.length} change(s)`,
+        apply_at,
+        requested_by: "human",
+        changes: input.changes.map(toTrackPatchChange),
+      };
+      switch (input.mode ?? "apply") {
+        case "validate":
+          return this.validatePatch(patch);
+        case "preview":
+          return this.previewPatch(patch);
+        case "queue":
+          return this.proposePatch(patch);
+        case "apply":
+          return this.applyPatch(patch);
+        default:
+          throw new Error(`Unknown track batch mode ${String(input.mode)}; allowed: apply, queue, validate, preview`);
+      }
+    }
     if (input.action === "add") {
       if (!input.deck_id || !input.track) {
         throw new Error("deck_id and track required for add");
@@ -761,6 +799,102 @@ export class LiveToolRuntime {
       this.host.emitState(this.state, buildLiveStatePacket(this.state));
     }
   }
+}
+
+function toTrackPatchChange(input: unknown): PatchChange {
+  const change = requireRecord(input, "track batch change");
+  const action = String(change.action ?? change.op ?? "");
+
+  switch (action) {
+    case "add":
+    case "add_track": {
+      if (!change.track) {
+        throw new Error("track required for track batch add");
+      }
+      return {
+        op: "add_track",
+        deck_id: requireDeckId(change.deck_id, "add"),
+        track: change.track as never,
+      };
+    }
+    case "remove":
+    case "remove_track":
+      return { op: "remove_track", track_id: requireStringField(change, "track_id", action) };
+    case "set_pattern":
+      return {
+        op: "set_pattern",
+        track_id: requireStringField(change, "track_id", action),
+        pattern: requireStringField(change, "pattern", action),
+        gain: optionalNumberField(change, "gain"),
+      };
+    case "set_strudel": {
+      if (!change.strudel) {
+        throw new Error("strudel required for track batch set_strudel");
+      }
+      return {
+        op: "set_strudel",
+        track_id: requireStringField(change, "track_id", action),
+        strudel: change.strudel as never,
+        pattern: optionalStringField(change, "pattern"),
+        gain: optionalNumberField(change, "gain"),
+      };
+    }
+    case "set_gain":
+      return {
+        op: "set_gain",
+        track_id: requireStringField(change, "track_id", action),
+        gain: requireNumberField(change, "gain", action),
+      };
+    case "mute":
+    case "unmute":
+    case "solo":
+    case "unsolo":
+      return { op: action, track_id: requireStringField(change, "track_id", action) };
+    default:
+      throw new Error(
+        `Unknown track batch action ${action || "(missing)"}; allowed: add, remove, set_pattern, set_strudel, set_gain, mute, unmute, solo, unsolo`,
+      );
+  }
+}
+
+function requireRecord(input: unknown, context: string): Record<string, unknown> {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    throw new Error(`${context} must be an object`);
+  }
+  return input as Record<string, unknown>;
+}
+
+function requireStringField(record: Record<string, unknown>, field: string, context: string): string {
+  const value = record[field];
+  if (typeof value !== "string" || !value) {
+    throw new Error(`${field} required for track batch ${context}`);
+  }
+  return value;
+}
+
+function optionalStringField(record: Record<string, unknown>, field: string): string | undefined {
+  const value = record[field];
+  return typeof value === "string" ? value : undefined;
+}
+
+function requireNumberField(record: Record<string, unknown>, field: string, context: string): number {
+  const value = record[field];
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error(`${field} required for track batch ${context}`);
+  }
+  return value;
+}
+
+function optionalNumberField(record: Record<string, unknown>, field: string): number | undefined {
+  const value = record[field];
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function requireDeckId(value: unknown, context: string): "A" | "B" {
+  if (value !== "A" && value !== "B") {
+    throw new Error(`deck_id required for track batch ${context}`);
+  }
+  return value;
 }
 
 function buildDefaultTtsClient(): TtsClient | undefined {

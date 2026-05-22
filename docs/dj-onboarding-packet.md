@@ -49,14 +49,63 @@ Use these MCP tools as the live deck:
 
 - `session_manage`: create/open/save/list/close/snapshot/restore/load_template.
 - `observe_live_state`: read live state or compiled source.
-- `patch_manage`: validate, preview, apply, batch_apply, rollback, queue work.
+- `patch_manage`: validate, preview, apply, quick_* patch changes,
+  batch_apply, rollback, queue work.
 - `track_manage`: add/remove tracks, set patterns, set Strudel expressions,
-  gain-stage, mute/unmute, solo/unsolo.
+  gain-stage, mute/unmute, solo/unsolo, batch rapid track edits.
 - `performance_manage`: play/stop/pause/resume, panic, safe mode, set or clear
   the state-level Strudel program.
 - `deck_manage`: load scenes and deck-level controls.
 - `cue_manage`: import music plans, fire cues, inspect cue timeline.
 - `speech_manage`: propose, validate, synthesize, schedule, play, mute speech.
+
+## Rapid Fire / Low Token Calls
+
+MCP responses are compact by default. Use `"response": "full"` only when you
+need a complete nested state object. For normal DJing, compact results give
+session, revision, tempo, transport, active tracks, queue counts, rollback ids,
+commands, and validation issues without dumping the whole state.
+
+Use `track_manage.batch` for fast multi-track musical edits:
+
+```json
+{
+  "tool": "track_manage",
+  "args": {
+    "action": "batch",
+    "mode": "apply",
+    "intent": "thin hats, push acid, tuck drone",
+    "apply_at": "next_bar",
+    "changes": [
+      { "action": "set_gain", "track_id": "acid_lead", "gain": 0.58 },
+      { "action": "set_pattern", "track_id": "hats", "pattern": "hh*8 [~ hh] hh*4" },
+      { "action": "mute", "track_id": "drone" }
+    ]
+  }
+}
+```
+
+Set `"mode": "validate"` or `"mode": "preview"` before risky edits. Set
+`"mode": "queue"` to stage the same batch at the chosen boundary.
+
+Use `patch_manage.quick_apply`, `quick_queue`, `quick_validate`, or
+`quick_preview` when you already know the raw `PatchChange` objects and do not
+want to wrap a full `PerformancePatch`:
+
+```json
+{
+  "tool": "patch_manage",
+  "args": {
+    "action": "quick_queue",
+    "intent": "phrase lift",
+    "apply_at": "next_4_bars",
+    "changes": [
+      { "op": "nudge_energy", "energy": 0.72 },
+      { "op": "set_gain", "track_id": "acid_lead", "gain": 0.62 }
+    ]
+  }
+}
+```
 
 ## Session Startup
 
@@ -335,4 +384,3 @@ After the set:
 - Stop or pause transport.
 - Save the session.
 - Leave a final snapshot if the state is worth keeping.
-

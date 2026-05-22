@@ -7,7 +7,7 @@ import { SqliteSessionStore } from "@mnehmos/strudel-storage";
 import { loadDotEnv } from "./env.js";
 import { startMcpStdioServer } from "./mcp.js";
 import { LiveToolRuntime } from "./runtime.js";
-import { invokeTool, toolCatalog, type ToolName } from "./tools.js";
+import { formatToolError, formatToolResult, invokeTool, responseMode, toolCatalog, type ToolName } from "./tools.js";
 import { HostWebSocketBus, type IncomingControlFrame } from "./websocket-bus.js";
 
 // Project root computed from this file's location so the server works regardless
@@ -295,21 +295,27 @@ async function main(): Promise<void> {
 
     if (frame.kind === "tool_call") {
       if (!toolCatalog.some((t) => t.name === frame.tool)) {
-        reply({ kind: "tool_result", id: frame.id, ok: false, error: `unknown tool ${frame.tool}` });
+        reply({ kind: "tool_result", id: frame.id, ok: false, error: formatToolError(frame.tool, frame.action, `unknown tool ${frame.tool}`) });
         return;
       }
       try {
+        const args = { action: frame.action, ...(frame.args ?? {}) };
         const result = await invokeTool(runtime, {
           tool: frame.tool as ToolName,
-          args: { action: frame.action, ...frame.args },
+          args,
         });
-        reply({ kind: "tool_result", id: frame.id, ok: true, result });
+        reply({
+          kind: "tool_result",
+          id: frame.id,
+          ok: true,
+          result: formatToolResult(frame.tool as ToolName, frame.action, result, responseMode(args)),
+        });
       } catch (error) {
         reply({
           kind: "tool_result",
           id: frame.id,
           ok: false,
-          error: error instanceof Error ? error.message : String(error),
+          error: formatToolError(frame.tool, frame.action, error),
         });
       }
     }

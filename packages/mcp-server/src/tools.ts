@@ -1,3 +1,5 @@
+import type { LiveStatePacket } from "@mnehmos/strudel-live-engine";
+import type { PatchChange, PerformancePatch, PerformanceState } from "@mnehmos/strudel-schemas";
 import type { LiveToolRuntime } from "./runtime.js";
 
 export type ToolName =
@@ -30,13 +32,28 @@ const performanceActions = [
   "clear_strudel_program",
 ] as const;
 const deckActions = ["load_scene", "mute", "solo", "set_gain"] as const;
-const trackActions = ["add", "remove", "set_pattern", "set_strudel", "set_gain", "mute", "unmute", "solo", "unsolo"] as const;
+const trackActions = [
+  "add",
+  "remove",
+  "set_pattern",
+  "set_strudel",
+  "set_gain",
+  "mute",
+  "unmute",
+  "solo",
+  "unsolo",
+  "batch",
+] as const;
 const cueActions = ["import_music_plan", "fire_cue", "list_cues"] as const;
 const patchActions = [
   "propose",
   "validate",
   "preview",
   "apply",
+  "quick_validate",
+  "quick_preview",
+  "quick_apply",
+  "quick_queue",
   "batch_apply",
   "rollback",
   "list_queue",
@@ -57,6 +74,17 @@ const speechActions = [
 const renderActions = ["record_master", "export_manifest", "mux_with_video"] as const;
 const observeActions = ["read", "compiled"] as const;
 
+const applyAtSchema = {
+  type: "string",
+  enum: ["immediate", "next_beat", "next_bar", "next_4_bars", "next_phrase"],
+} as const;
+
+const responseSchema = {
+  type: "string",
+  enum: ["compact", "full"],
+  description: "Default compact. Use full only when the complete nested state/source is needed.",
+} as const;
+
 export const toolCatalog: readonly ToolDescriptor[] = [
   {
     name: "session_manage",
@@ -71,6 +99,7 @@ export const toolCatalog: readonly ToolDescriptor[] = [
         state: { type: "object", description: "Optional inline performance state to use when action=create" },
         reason: { type: "string" },
         snapshot_id: { type: "string" },
+        response: responseSchema,
       },
       required: ["action"],
     },
@@ -90,10 +119,8 @@ export const toolCatalog: readonly ToolDescriptor[] = [
           description:
             "State-level Strudel program: { mode: 'tracks'|'source', prelude?, source? }. Source mode is evaluated as the complete @strudel/web program.",
         },
-        apply_at: {
-          type: "string",
-          enum: ["immediate", "next_beat", "next_bar", "next_4_bars", "next_phrase"],
-        },
+        apply_at: applyAtSchema,
+        response: responseSchema,
       },
       required: ["action"],
     },
@@ -110,6 +137,7 @@ export const toolCatalog: readonly ToolDescriptor[] = [
         scene: { type: "string" },
         track_id: { type: "string" },
         gain: { type: "number", minimum: 0, maximum: 1 },
+        response: responseSchema,
       },
       required: ["action", "deck_id"],
     },
@@ -132,10 +160,20 @@ export const toolCatalog: readonly ToolDescriptor[] = [
             "Strudel track source: { expression, append_gain? }. The compiler adds $: and appends track gain unless append_gain is false.",
         },
         gain: { type: "number", minimum: 0, maximum: 1 },
-        apply_at: {
-          type: "string",
-          enum: ["immediate", "next_beat", "next_bar", "next_4_bars", "next_phrase"],
+        changes: {
+          type: "array",
+          description:
+            "Used with action=batch. Array of compact track changes such as {action:'set_gain', track_id:'kick', gain:0.7}.",
+          items: { type: "object" },
         },
+        mode: {
+          type: "string",
+          enum: ["apply", "queue", "validate", "preview"],
+          description: "Used with action=batch. Defaults to apply.",
+        },
+        intent: { type: "string" },
+        apply_at: applyAtSchema,
+        response: responseSchema,
       },
       required: ["action"],
     },
@@ -151,6 +189,7 @@ export const toolCatalog: readonly ToolDescriptor[] = [
         plan: { type: "object" },
         example: { type: "string", description: "Example folder under examples/" },
         label: { type: "string" },
+        response: responseSchema,
       },
       required: ["action"],
     },
@@ -169,7 +208,16 @@ export const toolCatalog: readonly ToolDescriptor[] = [
           description: "Used with action=batch_apply. Array of PerformancePatch objects applied sequentially.",
           items: { type: "object" },
         },
+        changes: {
+          type: "array",
+          description:
+            "Used with quick_* actions. Array of raw PatchChange objects; the server wraps them in a PerformancePatch.",
+          items: { type: "object" },
+        },
+        intent: { type: "string", description: "Quick patch intent. Required only when the default intent is not enough." },
+        apply_at: applyAtSchema,
         snapshot_id: { type: "string" },
+        response: responseSchema,
       },
       required: ["action"],
     },
@@ -194,10 +242,7 @@ export const toolCatalog: readonly ToolDescriptor[] = [
           items: { type: "object" },
         },
         speech_id: { type: "string" },
-        apply_at: {
-          type: "string",
-          enum: ["immediate", "next_beat", "next_bar", "next_4_bars", "next_phrase"],
-        },
+        apply_at: applyAtSchema,
         force_resynth: {
           type: "boolean",
           description: "If true, ignore cached manifest with matching text_hash and re-call the TTS API.",
@@ -207,6 +252,7 @@ export const toolCatalog: readonly ToolDescriptor[] = [
           description:
             "If true (default), synthesize also broadcasts schedule_speech so the host pre-loads the buffer.",
         },
+        response: responseSchema,
       },
       required: ["action"],
     },
@@ -223,6 +269,7 @@ export const toolCatalog: readonly ToolDescriptor[] = [
         video_path: { type: "string" },
         audio_path: { type: "string" },
         output_path: { type: "string" },
+        response: responseSchema,
       },
       required: ["action"],
     },
@@ -236,6 +283,7 @@ export const toolCatalog: readonly ToolDescriptor[] = [
       properties: {
         action: { type: "string", enum: observeActions },
         video_time_seconds: { type: "number", minimum: 0 },
+        response: responseSchema,
       },
       required: ["action"],
     },
@@ -271,6 +319,7 @@ export async function invokeTool(
 ): Promise<unknown> {
   const { tool, args } = invocation;
   const action = String(args.action ?? "");
+  assertKnownAction(tool, action);
 
   switch (tool) {
     case "session_manage":
@@ -294,6 +343,9 @@ export async function invokeTool(
         pattern: args.pattern as string | undefined,
         strudel: args.strudel,
         gain: args.gain as number | undefined,
+        changes: args.changes as unknown[] | undefined,
+        mode: args.mode as never,
+        intent: args.intent as string | undefined,
         apply_at: args.apply_at as never,
       });
     case "cue_manage":
@@ -310,6 +362,323 @@ export async function invokeTool(
       }
       return runtime.observeLiveState(args.video_time_seconds as number | undefined);
   }
+}
+
+export type ResponseMode = "compact" | "full";
+
+export function responseMode(args: Record<string, unknown>): ResponseMode {
+  return args.response === "full" ? "full" : "compact";
+}
+
+export function formatToolResult(
+  tool: ToolName,
+  action: string,
+  result: unknown,
+  mode: ResponseMode = "compact",
+): unknown {
+  if (mode === "full") {
+    return result;
+  }
+
+  const base = { ok: true as const, tool, action };
+  if (isPerformanceState(result)) {
+    return { ...base, ...compactState(result) };
+  }
+  if (isLiveStatePacket(result)) {
+    return { ...base, packet: compactPacket(result) };
+  }
+  if (Array.isArray(result)) {
+    return { ...base, count: result.length, items: result.slice(0, 20).map(compactArrayItem) };
+  }
+  if (!isRecord(result)) {
+    return { ...base, value: result };
+  }
+
+  if (action === "compiled" && typeof result.source === "string") {
+    return { ...base, chars: result.source.length, source: result.source };
+  }
+  if ("state" in result && isPerformanceState(result.state)) {
+    const out: Record<string, unknown> = { ...base, ...compactState(result.state) };
+    if (typeof result.rollback_snapshot_id === "string") out.rollback = result.rollback_snapshot_id;
+    if (Array.isArray(result.commands)) out.commands = result.commands.map(compactCommand);
+    if (isRecord(result.command)) out.command = compactCommand(result.command);
+    return out;
+  }
+  if ("final_state" in result && isPerformanceState(result.final_state)) {
+    return {
+      ...base,
+      ...compactState(result.final_state),
+      applied: Array.isArray(result.applied) ? result.applied.length : 0,
+    };
+  }
+  if (typeof result.queued_patch_id === "string") {
+    return {
+      ...base,
+      queued: result.queued_patch_id,
+      accepted: result.ok === true,
+      issues: compactIssues(result.issues),
+    };
+  }
+  if (isValidationResult(result)) {
+    return { ...base, valid: result.ok, issues: compactIssues(result.issues) };
+  }
+  if (Array.isArray(result.applied) && Array.isArray(result.expired)) {
+    return { ...base, applied: result.applied, expired: result.expired };
+  }
+  if (Array.isArray(result.changed_tracks)) {
+    return {
+      ...base,
+      tracks: result.changed_tracks,
+      bpm: [result.bpm_before, result.bpm_after],
+      energy: [result.energy_before, result.energy_after],
+      active: [result.active_tracks_before, result.active_tracks_after],
+    };
+  }
+  if (typeof result.speech_id === "string") {
+    return {
+      ...base,
+      speech: result.speech_id,
+      cached: result.cached === true,
+      path: result.output_path,
+      seconds: result.duration_estimate_seconds,
+    };
+  }
+  if (isRecord(result.manifest) && typeof result.manifest.speech_id === "string") {
+    return {
+      ...base,
+      speech: result.manifest.speech_id,
+      cached: result.cached === true,
+      command: compactCommand(result.play_command),
+    };
+  }
+  if (typeof result.type === "string") {
+    return { ...base, command: compactCommand(result) };
+  }
+
+  return { ...base, ...compactRecord(result) };
+}
+
+export function formatToolError(
+  tool: string,
+  action: string | undefined,
+  error: unknown,
+): {
+  ok: false;
+  tool: string;
+  action?: string;
+  error: { code: string; message: string; issues?: Array<Record<string, unknown>> };
+  hint?: string;
+} {
+  const message = error instanceof Error ? error.message : String(error);
+  const meta = isRecord(error) ? error : {};
+  const code = errorCode(meta, message);
+  const issues = compactIssues(meta.issues);
+  const body: {
+    ok: false;
+    tool: string;
+    action?: string;
+    error: { code: string; message: string; issues?: Array<Record<string, unknown>> };
+    hint?: string;
+  } = {
+    ok: false,
+    tool,
+    error: {
+      code,
+      message: truncate(message, 600),
+    },
+  };
+  if (action) body.action = action;
+  if (issues.length) body.error.issues = issues;
+  const hint = errorHint(code, message);
+  if (hint) body.hint = hint;
+  return body;
+}
+
+function assertKnownAction(tool: ToolName, action: string): void {
+  const descriptor = loadToolSchema(tool);
+  const allowed = descriptor.actions.join(", ");
+  if (!action) {
+    throw new Error(`Missing action for ${tool}; allowed: ${allowed}`);
+  }
+  if (!descriptor.actions.includes(action)) {
+    throw new Error(`Unknown ${tool} action "${action}"; allowed: ${allowed}`);
+  }
+}
+
+function buildQuickPatch(args: Record<string, unknown>): PerformancePatch {
+  if (!Array.isArray(args.changes) || args.changes.length === 0) {
+    throw new Error("changes required for quick patch actions");
+  }
+  return {
+    type: "performance_patch",
+    intent: typeof args.intent === "string" && args.intent ? args.intent : `quick patch ${args.changes.length} change(s)`,
+    apply_at: (args.apply_at as PerformancePatch["apply_at"] | undefined) ?? "next_bar",
+    requested_by: "human",
+    changes: args.changes as PatchChange[],
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isPerformanceState(value: unknown): value is PerformanceState {
+  return (
+    isRecord(value) &&
+    typeof value.session_id === "string" &&
+    typeof value.revision === "number" &&
+    isRecord(value.decks) &&
+    isRecord(value.transport)
+  );
+}
+
+function isLiveStatePacket(value: unknown): value is LiveStatePacket {
+  return (
+    isRecord(value) &&
+    typeof value.transport === "string" &&
+    typeof value.bpm === "number" &&
+    Array.isArray(value.active_tracks) &&
+    Array.isArray(value.queued_patches)
+  );
+}
+
+function isValidationResult(value: Record<string, unknown>): value is { ok: boolean; issues: unknown[] } {
+  return typeof value.ok === "boolean" && Array.isArray(value.issues);
+}
+
+function compactState(state: PerformanceState): Record<string, unknown> {
+  return {
+    session: state.session_id,
+    rev: state.revision,
+    bpm: state.bpm,
+    energy: state.energy,
+    master: state.master_gain,
+    transport: state.transport.status,
+    bar: state.transport.bar,
+    beat: state.transport.beat,
+    phrase: state.transport.phrase,
+    scene: { A: state.decks.A.scene, B: state.decks.B.scene },
+    active: Object.values(state.decks)
+      .flatMap((deck) => deck.tracks)
+      .filter((track) => !track.muted)
+      .map((track) => track.id),
+    queued: state.queued_patches.filter((patch) => patch.status === "pending").length,
+    safe: state.safe_mode.enabled,
+    strudel: state.strudel.mode,
+  };
+}
+
+function compactPacket(packet: LiveStatePacket): Record<string, unknown> {
+  return {
+    transport: packet.transport,
+    bpm: packet.bpm,
+    energy: packet.energy,
+    master: packet.master_gain,
+    bar: packet.bar,
+    beat: packet.beat,
+    phrase: packet.phrase,
+    scene: packet.current_scene,
+    active: packet.active_tracks,
+    queued: packet.queued_patches.length,
+    safe: packet.safe_mode,
+    cue: packet.next_cue_label,
+    cue_in: packet.next_cue_in_seconds,
+    speech: packet.speech_id,
+  };
+}
+
+function compactCommand(commandInput: unknown): Record<string, unknown> {
+  if (!isRecord(commandInput)) {
+    return { value: commandInput };
+  }
+  const out: Record<string, unknown> = {};
+  const type = commandInput.type;
+  if (typeof type === "string") out.type = type;
+  const revision = commandInput.revision;
+  if (typeof revision === "number") out.rev = revision;
+  const trackId = commandInput.track_id;
+  if (typeof trackId === "string") out.track = trackId;
+  const speechId = commandInput.speech_id;
+  if (typeof speechId === "string") out.speech = speechId;
+  const applyAt = commandInput.apply_at;
+  if (typeof applyAt === "string") out.at = applyAt;
+  const action = commandInput.action;
+  if (typeof action === "string") out.action = action;
+  const deckId = commandInput.deck_id;
+  if (typeof deckId === "string") out.deck = deckId;
+  const gain = commandInput.gain;
+  if (typeof gain === "number") out.gain = gain;
+  const source = commandInput.source;
+  if (typeof source === "string") out.source_chars = source.length;
+  return out;
+}
+
+function compactArrayItem(item: unknown): unknown {
+  if (isPerformanceState(item)) return compactState(item);
+  if (!isRecord(item)) return item;
+  if (typeof item.patch_id === "string") {
+    const patch = isRecord(item.patch) ? item.patch : {};
+    return {
+      id: item.patch_id,
+      status: item.status,
+      intent: patch.intent,
+      at: patch.apply_at,
+      issues: Array.isArray(item.issues) ? item.issues.length : 0,
+    };
+  }
+  return compactRecord(item);
+}
+
+function compactRecord(record: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (key === "state" || key === "commands" || key === "source") continue;
+    if (typeof value === "string") out[key] = truncate(value, 240);
+    else if (typeof value === "number" || typeof value === "boolean" || value === null) out[key] = value;
+    else if (Array.isArray(value)) out[key] = { count: value.length };
+    else if (isRecord(value)) out[key] = { keys: Object.keys(value).slice(0, 8) };
+  }
+  return out;
+}
+
+function compactIssues(input: unknown): Array<Record<string, unknown>> {
+  if (!Array.isArray(input)) return [];
+  return input.slice(0, 12).map((issue) => {
+    const record = isRecord(issue) ? issue : {};
+    const path = record.path;
+    const message = record.message;
+    const code = record.code;
+    return {
+      code: typeof code === "string" ? code : "issue",
+      path: Array.isArray(path) ? path.join(".") : typeof path === "string" ? path : "",
+      msg: typeof message === "string" ? truncate(message, 180) : truncate(String(issue), 180),
+    };
+  });
+}
+
+function errorCode(meta: Record<string, unknown>, message: string): string {
+  if (typeof meta.code === "string") return meta.code;
+  if (meta.name === "NoSessionError" || /No open live session/i.test(message)) return "no_session";
+  if (/Unknown tool/i.test(message)) return "bad_tool";
+  if (meta.name === "ZodError" || Array.isArray(meta.issues)) return "schema";
+  if (/Unknown .* action|Missing action/i.test(message)) return "bad_action";
+  if (/validation failed/i.test(message)) return "validation";
+  if (/required/i.test(message)) return "missing_required";
+  return "tool_error";
+}
+
+function errorHint(code: string, message: string): string | undefined {
+  if (code === "no_session") return "Open or create a session first.";
+  if (code === "bad_tool") return "Use one of the listed MCP tool names.";
+  if (code === "bad_action") return "Use the tool schema action enum.";
+  if (code === "schema") return "Match the tool input schema and keep action names exact.";
+  if (code === "validation") return "Inspect issues, make the smallest musical edit, then validate or queue again.";
+  if (code === "missing_required" || /required/i.test(message)) return "Provide the missing required field named in the error.";
+  return undefined;
+}
+
+function truncate(value: string, max: number): string {
+  return value.length > max ? `${value.slice(0, max - 3)}...` : value;
 }
 
 function handleSessionManage(runtime: LiveToolRuntime, action: string, args: Record<string, unknown>): unknown {
@@ -388,6 +757,14 @@ function handlePatchManage(runtime: LiveToolRuntime, action: string, args: Recor
       return runtime.previewPatch(args.patch);
     case "apply":
       return runtime.applyPatch(args.patch);
+    case "quick_validate":
+      return runtime.validatePatch(buildQuickPatch(args));
+    case "quick_preview":
+      return runtime.previewPatch(buildQuickPatch(args));
+    case "quick_apply":
+      return runtime.applyPatch(buildQuickPatch(args));
+    case "quick_queue":
+      return runtime.proposePatch(buildQuickPatch(args));
     case "batch_apply":
       return runtime.batchApplyPatches(args.patches as unknown[]);
     case "rollback":

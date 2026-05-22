@@ -11,7 +11,7 @@ interface ToolResult {
   id: string;
   ok: boolean;
   result?: unknown;
-  error?: string;
+  error?: unknown;
 }
 
 const TEMPLATES = [

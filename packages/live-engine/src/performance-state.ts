@@ -61,7 +61,10 @@ export function applyPerformancePatch(
   const validation = validatePatch(stateInput, patchInput, options);
   if (!validation.ok || !validation.state || !validation.patch) {
     const detail = validation.issues.map((issue) => `${issue.path}: ${issue.message}`).join("; ");
-    throw new Error(`Patch validation failed: ${detail}`);
+    const error = new Error(`Patch validation failed: ${detail}`);
+    (error as Error & { code: string; issues: ValidationIssue[] }).code = "patch.validation";
+    (error as Error & { code: string; issues: ValidationIssue[] }).issues = validation.issues;
+    throw error;
   }
 
   const snapshot = createRollbackSnapshot(validation.state, validation.patch.intent);

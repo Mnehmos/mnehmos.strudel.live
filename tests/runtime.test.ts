@@ -6,7 +6,7 @@ import { SqliteSessionStore } from "@mnehmos/strudel-storage";
 import { LiveToolRuntime } from "../packages/mcp-server/src/runtime.js";
 import type { TtsClient } from "@mnehmos/strudel-speech";
 import { estimateDurationSeconds } from "@mnehmos/strudel-speech";
-import { invokeTool, toolCatalog } from "../packages/mcp-server/src/tools.js";
+import { formatToolError, formatToolResult, invokeTool, toolCatalog } from "../packages/mcp-server/src/tools.js";
 
 class CapturingSink {
   public commands: unknown[] = [];
@@ -59,8 +59,21 @@ describe("LiveToolRuntime end-to-end flows", () => {
   it("MCP tool schemas validate as JSON schemas with object type and action enum", () => {
     for (const tool of toolCatalog) {
       expect(tool.inputSchema).toMatchObject({ type: "object" });
-      expect((tool.inputSchema.properties as Record<string, unknown>).action).toBeDefined();
+      const action = (tool.inputSchema.properties as Record<string, unknown>).action;
+      expect(action).toMatchObject({ type: "string" });
+      expect((action as { enum?: string[] }).enum?.length).toBeGreaterThan(0);
     }
+  });
+
+  it("rejects unknown actions before mutating state", async () => {
+    await invokeTool(runtime, { tool: "session_manage", args: { action: "create", template: "cold_briefing" } });
+
+    await expect(
+      invokeTool(runtime, {
+        tool: "track_manage",
+        args: { action: "not_real", track_id: "kick" },
+      }),
+    ).rejects.toThrow(/allowed/);
   });
 
   it("creates a session from a template, applies a patch, and rolls back", async () => {
@@ -92,6 +105,66 @@ describe("LiveToolRuntime end-to-end flows", () => {
       args: { action: "rollback" },
     })) as { revision: number };
     expect(rolled.revision).toBe(0);
+  });
+
+  it("applies compact track batches for rapid DJ edits", async () => {
+    await invokeTool(runtime, { tool: "session_manage", args: { action: "create", template: "cold_briefing" } });
+
+    const applied = (await invokeTool(runtime, {
+      tool: "track_manage",
+      args: {
+        action: "batch",
+        mode: "apply",
+        intent: "rapid gain and mute pass",
+        apply_at: "next_bar",
+        changes: [
+          { action: "set_gain", track_id: "kick", gain: 0.55 },
+          { action: "mute", track_id: "drone" },
+        ],
+      },
+    })) as { state: { decks: { A: { tracks: Array<{ id: string; gain: number; muted: boolean }> } } }; commands: unknown[] };
+
+    const tracks = applied.state.decks.A.tracks;
+    expect(tracks.find((track) => track.id === "kick")?.gain).toBe(0.55);
+    expect(tracks.find((track) => track.id === "drone")?.muted).toBe(true);
+    expect(applied.commands.length).toBeGreaterThan(0);
+  });
+
+  it("wraps quick patch changes without requiring full patch boilerplate", async () => {
+    await invokeTool(runtime, { tool: "session_manage", args: { action: "create", template: "cold_briefing" } });
+
+    const queued = (await invokeTool(runtime, {
+      tool: "patch_manage",
+      args: {
+        action: "quick_queue",
+        intent: "queue acid lift",
+        apply_at: "next_bar",
+        changes: [{ op: "set_gain", track_id: "bass_pulse", gain: 0.62 }],
+      },
+    })) as { ok: boolean; queued_patch_id: string };
+
+    expect(queued.ok).toBe(true);
+    expect(queued.queued_patch_id).toMatch(/^patch_/);
+  });
+
+  it("formats transport results compactly and errors with actionable metadata", async () => {
+    const state = await invokeTool(runtime, {
+      tool: "session_manage",
+      args: { action: "create", template: "cold_briefing" },
+    });
+
+    const compact = formatToolResult("session_manage", "create", state) as Record<string, unknown>;
+    expect(compact).toMatchObject({ ok: true, tool: "session_manage", action: "create", session: "cold_briefing_template" });
+    expect(compact.decks).toBeUndefined();
+
+    const error = formatToolError("track_manage", "not_real", new Error("Unknown track_manage action \"not_real\"; allowed: add"));
+    expect(error).toMatchObject({
+      ok: false,
+      tool: "track_manage",
+      action: "not_real",
+      error: { code: "bad_action" },
+      hint: "Use the tool schema action enum.",
+    });
   });
 
   it("rejects raw JS in patterns and records the rejection", async () => {
