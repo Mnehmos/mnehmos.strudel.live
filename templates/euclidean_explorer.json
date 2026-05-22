@@ -1,0 +1,99 @@
+{
+  "schema_version": "mnehmos.strudel.live.performance_state.v1",
+  "session_id": "euclidean_explorer_template",
+  "bpm": 110,
+  "meter": "4/4",
+  "key": "E minor",
+  "style": "euclidean_explorer",
+  "energy": 0.5,
+  "master_gain": 0.8,
+  "clock": {
+    "mode": "internal",
+    "quantize": "next_phrase",
+    "latency_ms": 80
+  },
+  "transport": {
+    "status": "stopped",
+    "bar": 1,
+    "beat": 1,
+    "phrase": 1
+  },
+  "safe_mode": {
+    "enabled": false,
+    "reason": ""
+  },
+  "decks": {
+    "A": {
+      "scene": "euclidean_explorer",
+      "tracks": [
+        {
+          "id": "kick_e3_8",
+          "role": "drums.kick",
+          "pattern": "bd(3,8)",
+          "gain": 0.7,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.25,
+            "cadence_bars": 8,
+            "knobs": ["pan", "gain"]
+          }
+        },
+        {
+          "id": "hats_e5_8",
+          "role": "drums.hats",
+          "pattern": "hh(5,8)",
+          "gain": 0.3,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.35,
+            "cadence_bars": 4,
+            "knobs": ["hpf", "pan"]
+          }
+        },
+        {
+          "id": "clap_e3_8",
+          "role": "drums.snare",
+          "pattern": "cp(3,8)",
+          "gain": 0.36,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "bass_e2_5",
+          "role": "bass.pulse",
+          "pattern": "e1(2,5)",
+          "gain": 0.45,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.4,
+            "cadence_bars": 8,
+            "knobs": ["lpf", "lpq", "lpenv"]
+          }
+        },
+        {
+          "id": "lead_polymeter",
+          "role": "melody.lead",
+          "pattern": "e4 g4 b4 d5",
+          "gain": 0.3,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.5,
+            "cadence_bars": 4,
+            "knobs": ["delay", "room"]
+          }
+        }
+      ]
+    },
+    "B": {
+      "scene": "empty",
+      "tracks": []
+    }
+  },
+  "cues": [],
+  "revision": 0,
+  "rollback_points": []
+}

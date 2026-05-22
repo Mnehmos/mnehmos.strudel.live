@@ -1,0 +1,155 @@
+{
+  "schema_version": "mnehmos.strudel.live.performance_state.v1",
+  "session_id": "glossing_house_template",
+  "bpm": 124,
+  "meter": "4/4",
+  "key": "A minor",
+  "style": "glossing_house",
+  "energy": 0.6,
+  "master_gain": 0.82,
+  "clock": {
+    "mode": "internal",
+    "quantize": "next_bar",
+    "latency_ms": 60
+  },
+  "transport": {
+    "status": "stopped",
+    "bar": 1,
+    "beat": 1,
+    "phrase": 1
+  },
+  "safe_mode": {
+    "enabled": false,
+    "reason": ""
+  },
+  "decks": {
+    "A": {
+      "scene": "glossing_house",
+      "tracks": [
+        {
+          "id": "kick",
+          "role": "drums.kick",
+          "pattern": "bd*4",
+          "gain": 0.74,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0,
+            "cadence_bars": 32,
+            "knobs": ["gain", "decay"]
+          }
+        },
+        {
+          "id": "duck_pad_orbit",
+          "role": "control.duck",
+          "pattern": "bd*4",
+          "gain": 0,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0,
+            "cadence_bars": 32,
+            "knobs": ["duckdepth", "duckattack"]
+          }
+        },
+        {
+          "id": "clap",
+          "role": "drums.snare",
+          "pattern": "~ cp ~ cp",
+          "gain": 0.4,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "hats_offbeat",
+          "role": "drums.hats",
+          "pattern": "~ hh ~ hh",
+          "gain": 0.3,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.3,
+            "cadence_bars": 4,
+            "knobs": ["hpf", "pan", "gain"]
+          }
+        },
+        {
+          "id": "saw_bass",
+          "role": "bass.pulse",
+          "pattern": "a1 ~ a1 e2",
+          "gain": 0.5,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.4,
+            "cadence_bars": 8,
+            "knobs": ["lpf", "lpq", "lpenv", "lpattack", "lpdecay"]
+          }
+        },
+        {
+          "id": "vocal_stab",
+          "role": "sting.impact",
+          "pattern": "~ ~ ~ yeah",
+          "gain": 0.32,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.4,
+            "cadence_bars": 8,
+            "knobs": ["pan", "delay", "room"]
+          }
+        }
+      ]
+    },
+    "B": {
+      "scene": "pumping_pad",
+      "tracks": [
+        {
+          "id": "pad_pumping",
+          "role": "harmony.pad",
+          "pattern": "a3 ~ ~ ~",
+          "gain": 0.45,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.25,
+            "cadence_bars": 16,
+            "knobs": ["room", "delay", "phaser", "duck"]
+          },
+          "notes": "side-chained against duck_pad_orbit — the pumping house pad. Glossing: orbit(5).room(.3).delay(.1).postgain(.7)"
+        },
+        {
+          "id": "tops_loop",
+          "role": "drums.percussion",
+          "pattern": "tops*1",
+          "gain": 0.36,
+          "muted": true,
+          "solo": false,
+          "mutation": {
+            "probability": 0.2,
+            "cadence_bars": 8,
+            "knobs": ["fit", "clip", "pan"]
+          },
+          "notes": "Glossing: s(\"tops\").n(4).fit().slow(4).clip(1) — long top-loop fit over 4 measures, unmute to layer."
+        },
+        {
+          "id": "saw_pluck_lead",
+          "role": "melody.lead",
+          "pattern": "~ ~ ~ c4",
+          "gain": 0.34,
+          "muted": true,
+          "solo": false,
+          "mutation": {
+            "probability": 0.25,
+            "cadence_bars": 8,
+            "knobs": ["delay", "delayfeedback", "lpf", "add"]
+          },
+          "notes": "Glossing's final lead: s(\"saw\").note(\"c4 minor\" scale).delay(.8).delayfeedback(.6) + add(\"0, 0.3\") detune trick."
+        }
+      ]
+    }
+  },
+  "cues": [],
+  "revision": 0,
+  "rollback_points": []
+}

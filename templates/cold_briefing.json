@@ -1,0 +1,81 @@
+{
+  "schema_version": "mnehmos.strudel.live.performance_state.v1",
+  "session_id": "cold_briefing_template",
+  "bpm": 92,
+  "meter": "4/4",
+  "key": "D minor",
+  "style": "cold_briefing",
+  "energy": 0.25,
+  "clock": {
+    "mode": "internal",
+    "quantize": "next_bar",
+    "latency_ms": 80
+  },
+  "transport": {
+    "status": "stopped",
+    "bar": 1,
+    "beat": 1,
+    "phrase": 1
+  },
+  "decks": {
+    "A": {
+      "scene": "cold_briefing",
+      "tracks": [
+        {
+          "id": "kick",
+          "role": "drums.kick",
+          "pattern": "bd*2",
+          "gain": 0.72,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "bass_pulse",
+          "role": "bass.pulse",
+          "pattern": "d1 ~ d1 ~",
+          "gain": 0.45,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "drone",
+          "role": "texture.drone",
+          "pattern": "d2 ~ ~ ~",
+          "gain": 0.22,
+          "muted": false,
+          "solo": false
+        }
+      ]
+    },
+    "B": {
+      "scene": "empty",
+      "tracks": []
+    }
+  },
+  "cues": [
+    {
+      "time": 0,
+      "label": "hook",
+      "intensity": 0.25,
+      "instruction": "minimal pulse, no full drums",
+      "fired": false
+    },
+    {
+      "time": 18,
+      "label": "map arrows begin",
+      "intensity": 0.65,
+      "instruction": "bring in hats and low bass",
+      "fired": false
+    },
+    {
+      "time": 42,
+      "label": "final implication",
+      "intensity": 0.35,
+      "instruction": "drop drums, leave drone",
+      "fired": false
+    }
+  ],
+  "revision": 0,
+  "rollback_points": []
+}
+

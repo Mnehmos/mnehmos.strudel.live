@@ -1,0 +1,18 @@
+{
+  "video_id": "myanmar_junta_21",
+  "duration": 115,
+  "bpm": 90,
+  "style": "cold_briefing",
+  "instructions": "Cold-briefing pulse for a regional politics explainer. Add tension at the territorial-collapse section, peak at the regional-implication section, then strip back for cold conclusion.",
+  "sections": [
+    { "start": 0, "end": 7, "label": "hook", "energy": 0.2, "instruction": "minimal pulse, no full drums" },
+    { "start": 7, "end": 39, "label": "territorial_collapse", "energy": 0.65, "instruction": "bring in hats and low bass" },
+    { "start": 39, "end": 82, "label": "regional_implication", "energy": 0.8, "instruction": "add alarm sting, peak tension" },
+    { "start": 82, "end": 115, "label": "cold_conclusion", "energy": 0.35, "instruction": "drop drums, leave drone" }
+  ],
+  "cues": [
+    { "time": 7, "label": "map_arrows_begin", "intensity": 0.65, "instruction": "bring in hats and low bass" },
+    { "time": 39, "label": "regional_implication", "intensity": 0.8, "instruction": "add alarm sting" },
+    { "time": 82, "label": "final_implication", "intensity": 0.35, "instruction": "drop drums, leave drone" }
+  ]
+}

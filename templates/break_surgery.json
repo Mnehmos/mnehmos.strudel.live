@@ -1,0 +1,113 @@
+{
+  "schema_version": "mnehmos.strudel.live.performance_state.v1",
+  "session_id": "break_surgery_template",
+  "bpm": 165,
+  "meter": "4/4",
+  "key": "F minor",
+  "style": "break_surgery",
+  "energy": 0.78,
+  "master_gain": 0.85,
+  "clock": {
+    "mode": "internal",
+    "quantize": "next_bar",
+    "latency_ms": 50
+  },
+  "transport": {
+    "status": "stopped",
+    "bar": 1,
+    "beat": 1,
+    "phrase": 1
+  },
+  "safe_mode": {
+    "enabled": false,
+    "reason": ""
+  },
+  "decks": {
+    "A": {
+      "scene": "break_surgery",
+      "tracks": [
+        {
+          "id": "kick_spine",
+          "role": "drums.kick",
+          "pattern": "bd ~ ~ bd",
+          "gain": 0.7,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0,
+            "cadence_bars": 16,
+            "knobs": ["gain"]
+          }
+        },
+        {
+          "id": "duck_controller",
+          "role": "control.duck",
+          "pattern": "bd ~ ~ bd",
+          "gain": 0,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0,
+            "cadence_bars": 16,
+            "knobs": ["duckdepth", "duckattack"]
+          }
+        },
+        {
+          "id": "amen_lane",
+          "role": "drums.percussion",
+          "pattern": "breaks165*2",
+          "gain": 0.48,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.5,
+            "cadence_bars": 2,
+            "knobs": ["chop", "slice", "begin", "scrub", "rev"]
+          }
+        },
+        {
+          "id": "sub_bass",
+          "role": "bass.sub",
+          "pattern": "f1 ~ ~ ~",
+          "gain": 0.42,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.15,
+            "cadence_bars": 8,
+            "knobs": ["lpf"]
+          }
+        },
+        {
+          "id": "rim_accents",
+          "role": "drums.percussion",
+          "pattern": "~ rim ~ ~ ~ ~ rim ~",
+          "gain": 0.24,
+          "muted": false,
+          "solo": false
+        }
+      ]
+    },
+    "B": {
+      "scene": "halfstep",
+      "tracks": [
+        {
+          "id": "halfstep_alt",
+          "role": "drums.percussion",
+          "pattern": "amencutup*2",
+          "gain": 0.4,
+          "muted": true,
+          "solo": false,
+          "mutation": {
+            "probability": 0.35,
+            "cadence_bars": 4,
+            "knobs": ["chop", "striate", "splice"]
+          }
+        }
+      ]
+    }
+  },
+  "cues": [],
+  "revision": 0,
+  "rollback_points": []
+}

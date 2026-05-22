@@ -1,0 +1,59 @@
+{
+  "schema_version": "mnehmos.strudel.live.performance_state.v1",
+  "session_id": "imperial_decay_template",
+  "bpm": 74,
+  "meter": "4/4",
+  "key": "A minor",
+  "style": "imperial_decay",
+  "energy": 0.38,
+  "clock": {
+    "mode": "internal",
+    "quantize": "next_bar",
+    "latency_ms": 100
+  },
+  "transport": {
+    "status": "stopped",
+    "bar": 1,
+    "beat": 1,
+    "phrase": 1
+  },
+  "decks": {
+    "A": {
+      "scene": "imperial_decay",
+      "tracks": [
+        {
+          "id": "drone",
+          "role": "texture.drone",
+          "pattern": "a1 ~ a1 ~",
+          "gain": 0.35,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "impact",
+          "role": "sting.impact",
+          "pattern": "impact ~ ~ ~",
+          "gain": 0.42,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "noise_floor",
+          "role": "texture.noise",
+          "pattern": "noise ~ [noise ~]",
+          "gain": 0.18,
+          "muted": false,
+          "solo": false
+        }
+      ]
+    },
+    "B": {
+      "scene": "cold_conclusion",
+      "tracks": []
+    }
+  },
+  "cues": [],
+  "revision": 0,
+  "rollback_points": []
+}
+

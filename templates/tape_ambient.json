@@ -1,0 +1,87 @@
+{
+  "schema_version": "mnehmos.strudel.live.performance_state.v1",
+  "session_id": "tape_ambient_template",
+  "bpm": 70,
+  "meter": "4/4",
+  "key": "C minor",
+  "style": "tape_ambient",
+  "energy": 0.15,
+  "master_gain": 0.62,
+  "clock": {
+    "mode": "internal",
+    "quantize": "next_phrase",
+    "latency_ms": 120
+  },
+  "transport": {
+    "status": "stopped",
+    "bar": 1,
+    "beat": 1,
+    "phrase": 1
+  },
+  "safe_mode": {
+    "enabled": false,
+    "reason": ""
+  },
+  "decks": {
+    "A": {
+      "scene": "tape_ambient",
+      "tracks": [
+        {
+          "id": "drone_low",
+          "role": "texture.drone",
+          "pattern": "c2 ~ ~ ~ ~ ~ ~ ~",
+          "gain": 0.42,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.1,
+            "cadence_bars": 16,
+            "knobs": ["lpf", "lpattack", "lprelease"]
+          }
+        },
+        {
+          "id": "pad_warble",
+          "role": "harmony.pad",
+          "pattern": "c3 ~ eb3 ~ g3 ~ bb3 ~",
+          "gain": 0.38,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.2,
+            "cadence_bars": 16,
+            "knobs": ["room", "delay", "phaser"]
+          }
+        },
+        {
+          "id": "sub_breath",
+          "role": "bass.sub",
+          "pattern": "c1 ~ ~ ~ ~ ~ ~ ~",
+          "gain": 0.32,
+          "muted": false,
+          "solo": false
+        }
+      ]
+    },
+    "B": {
+      "scene": "rain_room",
+      "tracks": [
+        {
+          "id": "breath_texture",
+          "role": "texture.noise",
+          "pattern": "wind ~ ~ ~",
+          "gain": 0.18,
+          "muted": true,
+          "solo": false,
+          "mutation": {
+            "probability": 0.25,
+            "cadence_bars": 8,
+            "knobs": ["room", "lpf"]
+          }
+        }
+      ]
+    }
+  },
+  "cues": [],
+  "revision": 0,
+  "rollback_points": []
+}

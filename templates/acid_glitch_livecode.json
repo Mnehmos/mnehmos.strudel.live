@@ -1,0 +1,155 @@
+{
+  "schema_version": "mnehmos.strudel.live.performance_state.v1",
+  "session_id": "acid_glitch_livecode_template",
+  "bpm": 144,
+  "meter": "4/4",
+  "key": "D minor",
+  "style": "acid_glitch_livecode",
+  "energy": 0.78,
+  "clock": {
+    "mode": "internal",
+    "quantize": "next_bar",
+    "latency_ms": 60
+  },
+  "transport": {
+    "status": "stopped",
+    "bar": 1,
+    "beat": 1,
+    "phrase": 1
+  },
+  "strudel": {
+    "mode": "tracks",
+    "prelude": "register('acidenv', (x, pat) => pat.lpf(160).lpenv(x * 9).lpq(12))"
+  },
+  "decks": {
+    "A": {
+      "scene": "acid_glitch_livecode",
+      "tracks": [
+        {
+          "id": "kick_spine",
+          "role": "drums.kick",
+          "pattern": "bd*4",
+          "gain": 0.8,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0,
+            "cadence_bars": 16,
+            "knobs": ["gain"]
+          }
+        },
+        {
+          "id": "duck_controller",
+          "role": "control.duck",
+          "pattern": "bd*4",
+          "gain": 0,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0,
+            "cadence_bars": 16,
+            "knobs": ["duckdepth", "duckattack"]
+          }
+        },
+        {
+          "id": "acid_bass",
+          "role": "bass.pulse",
+          "pattern": "d1 d1 f1 d1 a1 d1 g1 d1",
+          "gain": 0.5,
+          "muted": false,
+          "solo": false,
+          "strudel": {
+            "expression": "note(\"d1 d1 f1 d1 a1 d1 g1 d1\").s(\"sawtooth\").acidenv(slider(.62)).distort(\"2.2:.3\").postgain(.72)"
+          },
+          "mutation": {
+            "probability": 0.35,
+            "cadence_bars": 8,
+            "knobs": ["lpf", "lpq", "lpenv", "distort", "postgain"]
+          }
+        },
+        {
+          "id": "break_slice",
+          "role": "drums.percussion",
+          "pattern": "jbreak [~ tbd] jsd [hh*2 jcp]",
+          "gain": 0.24,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.4,
+            "cadence_bars": 4,
+            "knobs": ["scrub", "clip", "begin", "rev"]
+          }
+        },
+        {
+          "id": "top_pressure",
+          "role": "drums.hats",
+          "pattern": "top*8",
+          "gain": 0.16,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.25,
+            "cadence_bars": 4,
+            "knobs": ["hpf", "pan", "fast"]
+          }
+        },
+        {
+          "id": "rare_alarm",
+          "role": "sting.alarm",
+          "pattern": "~ ~ alarm ~ ~ ~ alarm ~",
+          "gain": 0.18,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0.08,
+            "cadence_bars": 8,
+            "knobs": ["delay", "room", "gain"]
+          }
+        }
+      ]
+    },
+    "B": {
+      "scene": "breakdown",
+      "tracks": [
+        {
+          "id": "cold_pad",
+          "role": "harmony.pad",
+          "pattern": "d2 ~ f2 ~",
+          "gain": 0.2,
+          "muted": true,
+          "solo": false,
+          "mutation": {
+            "probability": 0.15,
+            "cadence_bars": 16,
+            "knobs": ["lpf", "room", "delay"]
+          }
+        }
+      ]
+    }
+  },
+  "cues": [
+    {
+      "time": 0,
+      "label": "kick_duck_spine",
+      "intensity": 0.6,
+      "instruction": "establish kick and ducking spine",
+      "fired": false
+    },
+    {
+      "time": 16,
+      "label": "acid_mutation",
+      "intensity": 0.82,
+      "instruction": "raise cutoff movement and acid density",
+      "fired": false
+    },
+    {
+      "time": 32,
+      "label": "break_surgery",
+      "intensity": 0.9,
+      "instruction": "increase break slicing and probabilistic fills",
+      "fired": false
+    }
+  ],
+  "revision": 0,
+  "rollback_points": []
+}

@@ -1,0 +1,134 @@
+{
+  "schema_version": "mnehmos.strudel.live.performance_state.v1",
+  "session_id": "deep_acid_minimal_template",
+  "bpm": 132,
+  "meter": "4/4",
+  "key": "C minor",
+  "style": "deep_acid_minimal",
+  "energy": 0.72,
+  "master_gain": 0.85,
+  "clock": {
+    "mode": "internal",
+    "quantize": "next_4_bars",
+    "latency_ms": 50
+  },
+  "transport": {
+    "status": "stopped",
+    "bar": 1,
+    "beat": 1,
+    "phrase": 1
+  },
+  "safe_mode": {
+    "enabled": false,
+    "reason": ""
+  },
+  "strudel": {
+    "mode": "tracks",
+    "prelude": "register('acidenv', (x, pat) => pat.lpf(100).lpenv(x * 9).lps(.1).lpd(.1).lpq(12))"
+  },
+  "decks": {
+    "A": {
+      "scene": "deep_acid",
+      "tracks": [
+        {
+          "id": "kick_dbd",
+          "role": "drums.kick",
+          "pattern": "dbd dsd:1 dbd dsd:1 dbd dsd:1 dbd dsd:1",
+          "gain": 0.76,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0,
+            "cadence_bars": 32,
+            "knobs": ["gain", "fast"]
+          },
+          "notes": "Src: $: s(\"dbd dsd:1\".fast(2)).duck(\"3:4\").duckdepth(.8).o(2). Two-step kick+snare alternation @ fast(2)."
+        },
+        {
+          "id": "duck_orbit_3_4",
+          "role": "control.duck",
+          "pattern": "dbd dbd dbd dbd",
+          "gain": 0,
+          "muted": false,
+          "solo": false,
+          "mutation": {
+            "probability": 0,
+            "cadence_bars": 32,
+            "knobs": ["duckdepth", "duckattack"]
+          },
+          "notes": "Sidechain: .duck(\"3:4\").duckdepth(.8). Targets the wavetable-saw acid and the chord lead."
+        },
+        {
+          "id": "bass_wt_saw",
+          "role": "bass.pulse",
+          "pattern": "f1*16",
+          "gain": 0.5,
+          "muted": false,
+          "solo": false,
+          "strudel": {
+            "expression": "s(\"[wt_comp:2, sawtooth] !16\").wt(.3).wtenv(.3).unison(2).dec(.16).diode(\"4:.4\").fm(time.mod(\"<1 _ _ 2>\")).note(\"f1\").acidenv(slider(.524)).distort(\"2.2:.3\")"
+          },
+          "mutation": {
+            "probability": 0.5,
+            "cadence_bars": 4,
+            "knobs": ["wt", "wtenv", "unison", "dec", "diode", "fm", "lpf", "lpenv", "lps", "lpd", "lpq", "slider"]
+          },
+          "notes": "const bass = s(\"[wt_comp:2, sawtooth]!16\").wt(.3).wtenv(.3).unison(2).dec(.16).diode(\"4:.4\").fm(time.mod(\"<1 _ _ 2>\")).note(\"f1\").acidenv(slider(.524)).o(3)."
+        },
+        {
+          "id": "lead_irando_wt",
+          "role": "melody.lead",
+          "pattern": "c3 cs3 f3 c3 cs3 f3 c3 cs3 f3 c3 cs3 f3 c3 cs3 f3 c3",
+          "gain": 0.4,
+          "muted": false,
+          "solo": false,
+          "strudel": {
+            "expression": "note(\"c3 cs3 f3 c3 cs3 f3 c3 cs3 f3 c3 cs3 f3 c3 cs3 f3 c3\").rib(4, 2).acidenv(slider(.485)).lpq(7).lps(.5).unison(4).dist(\"4.5:.4\").detune(rand).wt(rand).s(\"wt_comp\")"
+          },
+          "mutation": {
+            "probability": 0.5,
+            "cadence_bars": 4,
+            "knobs": ["fast", "add", "grab", "rib", "lps", "unison", "dist", "detune", "wt"]
+          },
+          "notes": "const ld = note(irando(54).add(30).grab(\"c:c#:f\").fast(16)).rib(4,2).acidenv(slider(.485)).lpq(7).lps(.5).unison(4).dist(\"4.5:.4\").detune(rand).wt(rand).o(4).s(\"wt_comp\")."
+        },
+        {
+          "id": "pk_chooser",
+          "role": "harmony.pad",
+          "pattern": "f1 ~ ~ c3 f1 ~ ~ c3 f1 ~ ~ c3 f1 c3 f1 c3",
+          "gain": 0.0,
+          "muted": true,
+          "solo": false,
+          "mutation": {
+            "probability": 0.3,
+            "cadence_bars": 8,
+            "knobs": ["pk", "stack"]
+          },
+          "notes": "Src: $: pk(bass, ld, \"<[0 _ _ 1]!3 [0 1]>\"). The 'pk' selector picks index 0 (bass) or 1 (lead) per step — variable composition via pattern."
+        }
+      ]
+    },
+    "B": {
+      "scene": "riser_bay",
+      "tracks": [
+        {
+          "id": "white_riser",
+          "role": "texture.noise",
+          "pattern": "white white white white white white white white white white white white white white white white",
+          "gain": 0.0,
+          "muted": true,
+          "solo": false,
+          "mutation": {
+            "probability": 0.4,
+            "cadence_bars": 4,
+            "knobs": ["dec", "tri", "fast", "mul", "gain"]
+          },
+          "notes": "Src: $: s(\"white!16\").dec(tri.fast(4).mul(.22)).o(6)._scope(). 16ths of white noise, decay modulated by triangle*4*0.22."
+        }
+      ]
+    }
+  },
+  "cues": [],
+  "revision": 0,
+  "rollback_points": []
+}

@@ -1,0 +1,17 @@
+{
+  "video_id": "myanmar_junta_21",
+  "session_id": "myanmar_junta_21_live_take_001",
+  "artifacts": [
+    "music_plan.json",
+    "performance_state.json",
+    "pattern.strudel.js",
+    "master.wav",
+    "drums.wav",
+    "bass.wav",
+    "texture.wav",
+    "stings.wav",
+    "music_manifest.json",
+    "final_mix.mp4"
+  ]
+}
+

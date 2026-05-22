@@ -1,0 +1,67 @@
+{
+  "schema_version": "mnehmos.strudel.live.performance_state.v1",
+  "session_id": "war_room_escalation_template",
+  "bpm": 96,
+  "meter": "4/4",
+  "key": "D minor",
+  "style": "war_room_escalation",
+  "energy": 0.68,
+  "clock": {
+    "mode": "internal",
+    "quantize": "next_bar",
+    "latency_ms": 80
+  },
+  "transport": {
+    "status": "stopped",
+    "bar": 1,
+    "beat": 1,
+    "phrase": 1
+  },
+  "decks": {
+    "A": {
+      "scene": "war_room_escalation",
+      "tracks": [
+        {
+          "id": "kick",
+          "role": "drums.kick",
+          "pattern": "bd*4",
+          "gain": 0.76,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "hats",
+          "role": "drums.hats",
+          "pattern": "hh*8",
+          "gain": 0.32,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "bass_pulse",
+          "role": "bass.pulse",
+          "pattern": "d1 d1 ~ d1",
+          "gain": 0.52,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "alarm",
+          "role": "sting.alarm",
+          "pattern": "alarm ~ ~ alarm",
+          "gain": 0.28,
+          "muted": false,
+          "solo": false
+        }
+      ]
+    },
+    "B": {
+      "scene": "cold_outro",
+      "tracks": []
+    }
+  },
+  "cues": [],
+  "revision": 0,
+  "rollback_points": []
+}
+

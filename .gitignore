@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.vite/
+.turbo/
+*.log
+*.tsbuildinfo
+
+.env
+.env.*
+!.env.example
+
+data/
+recordings/
+exports/
+

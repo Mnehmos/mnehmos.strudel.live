@@ -1,0 +1,14 @@
+{
+  "id": "dubstep_tutorial_intro",
+  "text": "First, take a tight kick and let the bass answer it. Keep the duck spine stable, mutate the acid line every four cycles.",
+  "voice": "coral",
+  "model": "gpt-4o-mini-tts",
+  "instructions": "Energetic UK bass-music tutorial narrator. Short, clear, excited, not shouty.",
+  "apply_at": "next_bar",
+  "gain": 0.55,
+  "duck_music": true,
+  "duck_depth": 0.55,
+  "max_duration_seconds": 8,
+  "disclosure": "AI-generated voice",
+  "requested_by": "human"
+}

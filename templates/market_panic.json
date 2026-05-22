@@ -1,0 +1,67 @@
+{
+  "schema_version": "mnehmos.strudel.live.performance_state.v1",
+  "session_id": "market_panic_template",
+  "bpm": 124,
+  "meter": "4/4",
+  "key": "F minor",
+  "style": "market_panic",
+  "energy": 0.82,
+  "clock": {
+    "mode": "internal",
+    "quantize": "next_bar",
+    "latency_ms": 60
+  },
+  "transport": {
+    "status": "stopped",
+    "bar": 1,
+    "beat": 1,
+    "phrase": 1
+  },
+  "decks": {
+    "A": {
+      "scene": "market_panic",
+      "tracks": [
+        {
+          "id": "kick",
+          "role": "drums.kick",
+          "pattern": "bd*4",
+          "gain": 0.78,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "snare",
+          "role": "drums.snare",
+          "pattern": "~ sd ~ sd",
+          "gain": 0.5,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "hats",
+          "role": "drums.hats",
+          "pattern": "hh*16",
+          "gain": 0.26,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "bass_pulse",
+          "role": "bass.pulse",
+          "pattern": "f1 <f1 ab1> f1 ~",
+          "gain": 0.55,
+          "muted": false,
+          "solo": false
+        }
+      ]
+    },
+    "B": {
+      "scene": "circuit_breaker",
+      "tracks": []
+    }
+  },
+  "cues": [],
+  "revision": 0,
+  "rollback_points": []
+}
+

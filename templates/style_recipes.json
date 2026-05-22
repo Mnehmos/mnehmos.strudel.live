@@ -1,0 +1,436 @@
+{
+  "acid_glitch_livecode": {
+    "tempo_range": [128, 160],
+    "core_layers": [
+      "four_on_floor_or_broken_kick",
+      "duck_controller_kick",
+      "acid_bassline",
+      "breakbeat_slice_lane",
+      "top_loop_lane",
+      "snare_or_clap_lane",
+      "rare_stab_lane",
+      "noise_or_texture_lane"
+    ],
+    "primary_fx": [
+      "lpf",
+      "lpq",
+      "lpenv",
+      "distort_diode",
+      "postgain",
+      "duck",
+      "delay",
+      "room",
+      "scrub",
+      "clip",
+      "begin"
+    ],
+    "mutation_rules": [
+      "one stable kick/ducking spine",
+      "acid line mutates every 4 or 8 cycles",
+      "breaks are scrubbed or chopped probabilistically",
+      "rare fills use low-probability lane mutations",
+      "filter cutoff moves constantly",
+      "distortion is paired with postgain"
+    ],
+    "safety_rules": [
+      "distorted lanes must stay below gain ceiling",
+      "duck controller is gain-zero control signal",
+      "LLM mutates lanes and knobs, not arbitrary JavaScript",
+      "kick spine remains stable unless explicitly in breakdown"
+    ]
+  },
+  "techno_workshop": {
+    "tempo_range": [120, 140],
+    "who_uses_it": [
+      "Pattern Club workshop attendees",
+      "students working through the Strudel 'Getting Started' page",
+      "anyone shipping their first beat in an hour"
+    ],
+    "what_they_believe": [
+      "kick on every quarter is the bedrock",
+      "stack(...) is the structural primitive",
+      "hot-swap one lane at a time, never two",
+      "tempo lives at 120-140; tempo jumps are not 'live tempo'",
+      "minimal -> busier -> minimal again within 16 bars"
+    ],
+    "core_layers": [
+      "four_on_floor_kick",
+      "offbeat_or_open_hat",
+      "clap_or_snare_on_2_and_4",
+      "simple_pulse_bass",
+      "occasional_lead_motif"
+    ],
+    "primary_fx": ["lpf", "hpf", "gain", "pan", "delay", "room", "postgain"],
+    "mutation_rules": [
+      "kick pattern stays bd*4 unless breakdown",
+      "hat patterns swap between hh*8, hh*16, and offbeat ~ hh ~ hh",
+      "bass mutates every 8 bars via lpf/lpq",
+      "claps land on 2 and 4 unless deliberately offset"
+    ],
+    "safety_rules": [
+      "BPM jumps respect the engine ceiling (±18) — workshop calls bigger jumps 'a stomp'",
+      "always rollback before destructive remove_track",
+      "lead voices stay below kick gain"
+    ]
+  },
+  "euclidean_explorer": {
+    "tempo_range": [90, 130],
+    "who_uses_it": [
+      "live coders from Tidal or Sonic Pi backgrounds",
+      "musicians who read Toussaint's 2004 paper",
+      "anyone using euclid(k,n) and polymeter as their primary tools"
+    ],
+    "what_they_believe": [
+      "any traditional rhythm collapses to two numbers (k, n)",
+      "polymetric stacks over a steady kick feel alive without fills",
+      "effects are sparse — rhythmic structure does the work",
+      "phasing (slightly mismatched cycle lengths) is the killer move"
+    ],
+    "core_layers": [
+      "euclidean_kick",
+      "euclidean_hats",
+      "euclidean_clap",
+      "polymeter_bass",
+      "phased_lead"
+    ],
+    "primary_fx": ["pan", "hpf", "lpf", "delay", "room"],
+    "mutation_rules": [
+      "mutate the (k, n) tuple rather than the pattern shape",
+      "phase lengths (e.g. *6 vs *6.1) drift slowly",
+      "keep the kick's euclid stable as the anchor",
+      "stagger active voices so accents never coincide every bar"
+    ],
+    "safety_rules": [
+      "voice count capped at 12 even across polymetric stacks",
+      "phasing intervals must remain musical (avoid extreme detune)",
+      "no JS escape hatches — only mini-notation euclid(k,n)"
+    ]
+  },
+  "break_surgery": {
+    "tempo_range": [155, 175],
+    "who_uses_it": [
+      "jungle, dnb, breakcore live coders",
+      "anyone running the Chopping Breaks recipe",
+      "performers building a set out of one Amen break"
+    ],
+    "what_they_believe": [
+      "the break IS the song",
+      "chop, slice, splice, striate are four chisels — pick one per bar",
+      "fills are probabilistic re-chops, not extra hits",
+      "duck the kick through a control lane so the break carries the low-end",
+      "tempo lives in the 155-175 jungle window"
+    ],
+    "core_layers": [
+      "sparse_kick_spine",
+      "duck_controller",
+      "main_break_lane",
+      "alternate_break_lane",
+      "sub_bass",
+      "rim_accents"
+    ],
+    "primary_fx": [
+      "chop",
+      "slice",
+      "splice",
+      "striate",
+      "scrub",
+      "rev",
+      "begin",
+      "end",
+      "clip",
+      "duck",
+      "postgain"
+    ],
+    "mutation_rules": [
+      "main break mutates every 2 bars with one chisel at a time",
+      "kick stays sparse (bd ~ ~ bd) so the break has room",
+      "duck controller never changes pattern, only depth/attack",
+      "sub bass moves once every 8 bars to mark phrase boundaries"
+    ],
+    "safety_rules": [
+      "control.duck stays gain 0 (it is a control signal, not audio)",
+      "break sample names must come from the Dirt allow-list (breaks125, breaks152, breaks157, breaks165, amencutup, jungle, jungbass, jvbass)",
+      "kick spine never simultaneously chopped — destroys phase relationship with duck"
+    ]
+  },
+  "tape_ambient": {
+    "tempo_range": [55, 80],
+    "who_uses_it": [
+      "Strudel Tape Warble recipe practitioners",
+      "ambient and drone live coders",
+      "anyone whose set is closer to Eno's Music for Airports than to a club"
+    ],
+    "what_they_believe": [
+      "BPM is decorative — the harmonic field matters",
+      "modulate pitch with perlin, never a square LFO",
+      "room(0.8).roomsize(4) is the default reverb shelf",
+      "filters are slow (lpattack 0.5, lprelease 2) so transitions feel like weather",
+      "silence is a voice"
+    ],
+    "core_layers": [
+      "low_drone",
+      "slow_pad_or_chord",
+      "sub_breath",
+      "optional_noise_or_wind_texture"
+    ],
+    "primary_fx": [
+      "room",
+      "roomsize",
+      "roomfade",
+      "delay",
+      "delaytime",
+      "lpf",
+      "lpattack",
+      "lprelease",
+      "phaser",
+      "tremolo"
+    ],
+    "mutation_rules": [
+      "harmonic moves happen on phrase boundaries (every 8+ bars)",
+      "perlin modulation on pitch is permanent ambient grease",
+      "voice density capped at ~4 — silence remains audible",
+      "no drums unless deliberately framed as a found-sound texture"
+    ],
+    "safety_rules": [
+      "master gain capped lower (0.62) to preserve dynamic range against reverb tails",
+      "per-track gain ceiling tightened (~0.7) since reverb sums constructively",
+      "no BPM changes mid-piece — pacing is decorative not load-bearing"
+    ]
+  },
+  "glossing_house": {
+    "tempo_range": [120, 128],
+    "who_uses_it": [
+      "house-music producers learning live coding via Glossing's 'Strudel for Beginners' tutorial",
+      "anyone building a pumping 4/4 from samples + sawtooth bass + side-chained pad",
+      "producers who bring local sample folders into Strudel"
+    ],
+    "what_they_believe": [
+      "a side-chained pad is the soul of house — the kick must duck the pad, not just sit beside it",
+      "bd*4 kick, ~ cp ~ cp clap, ~ hh ~ hh offbeat is the bedrock — earn variations",
+      "sawtooth bass + lpf + lpenv is the One True Bass voicing; envelope shape > pattern",
+      "vocal stabs sit on the last 16th of a bar and lean into delay+room",
+      "use sometimes/rand sparingly — let randomness arrive on phrase boundaries, not every cycle",
+      "long vocal loops are fit-and-clip jobs, not pattern-step-through jobs",
+      "the mix bus deserves a compressor before final gain"
+    ],
+    "core_layers": [
+      "four_on_floor_kick",
+      "duck_controller_for_pad",
+      "clap_or_snare_on_2_and_4",
+      "offbeat_hats",
+      "saw_bass_with_lpf_envelope",
+      "vocal_stab_or_loop",
+      "side_chained_pad_on_deck_B"
+    ],
+    "primary_fx": [
+      "lpf",
+      "lpq",
+      "lpenv",
+      "lpattack",
+      "lpdecay",
+      "decay",
+      "duck",
+      "duckorbit",
+      "duckattack",
+      "duckdepth",
+      "postgain",
+      "compressor",
+      "room",
+      "delay",
+      "pan",
+      "phaser"
+    ],
+    "mutation_rules": [
+      "kick + duck controller stay stable for 32+ bars — they are the spine",
+      "hats and vocal stab mutate every 4-8 bars within the same pattern shape",
+      "bass moves on phrase boundaries via lpf/lpenv envelope shape, not new notes",
+      "pad chord changes on 16-bar boundaries; the duck does the work in between",
+      "use sometimes/rand to gate fills, not to scatter every step"
+    ],
+    "safety_rules": [
+      "control.duck stays gain 0 — it is the sidechain trigger, not audible",
+      "compressor sits on master only; do not stack per-track compressors",
+      "if importing local samples, fall back to allow-listed Dirt names for the LLM proposal layer",
+      "vocal stabs respect speech disclosure rules if they are AI-generated"
+    ],
+    "credits": [
+      "STRUDEL FOR BEGINNERS by Glossing — house-music tutorial transcript"
+    ]
+  },
+  "trance_acid_drop": {
+    "tempo_range": [136, 142],
+    "who_uses_it": [
+      "live coders following the 'Coding Trance Music from Scratch' YouTube series",
+      "festival-trance producers translating their patch into Strudel",
+      "anyone whose set arcs build → breakdown → riser → drop"
+    ],
+    "what_they_believe": [
+      "the 5-note motif in 16ths is the central hook — scale degrees, never literal notes",
+      "n(\"<0 4 0 9 7>*16\").scale(\"g:minor\").trans(-12) is the canonical lead shape",
+      "the bass is just the root of the same scale, 16ths, two octaves down",
+      "supersaw (s \"supr\") with random detune adds the 'chaos' the genre wants",
+      "the kick must duck the lead AND bass simultaneously — orbit chain 3:4:5:6",
+      "duckdepth(.8) and duckattack(.16) are the signature pump shape",
+      "acid envelope is a slider chain: .lpenv(x*9).lps(.2).lpd(.12)",
+      "breakdown = isolate the lead, raise the noise riser, slowly add a flap",
+      "the 'old trans' call is half-note pattern 7-hold-6-5-hold-6 in the scale, brought up during breakdown",
+      "white-noise riser uses quarter notes with a long attack so it builds across 4-8 bars"
+    ],
+    "core_layers": [
+      "trance_kick_on_floor",
+      "multi_orbit_duck_controller",
+      "acid_saw_lead_with_slider",
+      "supersaw_root_bass",
+      "top_loop_per_beat",
+      "clap_on_2_and_4",
+      "breakdown_lead_old_trans",
+      "white_noise_riser"
+    ],
+    "primary_fx": [
+      "lpf",
+      "lpq",
+      "lpenv",
+      "lps",
+      "lpd",
+      "acidenv",
+      "duck",
+      "duckorbit",
+      "duckdepth",
+      "duckattack",
+      "distort",
+      "postgain",
+      "delay",
+      "delayfeedback",
+      "room",
+      "scope",
+      "pianoroll",
+      "slider"
+    ],
+    "mutation_rules": [
+      "kick + duck controller stay stable for 32+ bars — they ARE the pump",
+      "lead acidenv slider value (0.0-1.0) is the main expressive knob",
+      "bass moves only on phrase boundaries; never simultaneously with the lead",
+      "top loop mutates pan/hpf every 4 bars within the same step pattern",
+      "noise riser ramps gain (not pattern) across the lead-in to a drop",
+      "old-trans pad only enters in breakdown; never overlaps with full drop",
+      "before the drop, mute all but lead+old-trans+riser; after the drop, unmute everything"
+    ],
+    "safety_rules": [
+      "control.duck stays gain 0 — it is the sidechain trigger, not audio",
+      "supersaw detune must stay below distortion threshold to avoid clipping",
+      "respect the destructive-op gate: snapshot before stripping for the breakdown",
+      "the orbit chain 3:4:5:6 is opinionated — the LLM should not move lanes between orbits mid-set"
+    ],
+    "credits": [
+      "Coding Trance Music from Scratch (Again) — Strudel live-coding tutorial; on-screen code references the .acidenv(slider(...)) helper and orbit-chain duck pattern"
+    ]
+  },
+  "deep_acid_minimal": {
+    "tempo_range": [128, 134],
+    "who_uses_it": [
+      "live coders following the '2 Minute Deep Acid in Strudel (from scratch)' tutorial",
+      "deep-acid / minimal-techno producers who want one walking saw and a kick",
+      "anyone who loves register + irand/irando + slider as their core expressive triple"
+    ],
+    "what_they_believe": [
+      "register your own acidenv so the filter chain is one expression: register('acidenv', (x,pat)=>pat.lpf(100).lpenv(x*9).lps(.1).lpd(.1).lpq(2))",
+      "the bass is everything — a single saw walking randomly through a scale, ribbon-seeded so the random repeats",
+      "n(irand(10).sub(7).seg(16)) is the canonical random-walk: 10 ints, shifted negative, 16 per cycle",
+      "rib(seed, length) freezes the walk so the listener feels a pattern, not noise",
+      "for chord lead, use irando(seed).grab('c:c#:f').fast(16) — seeded random pick from a fixed chord",
+      "the wavetable+saw stack: s('[wt_comp:2, sawtooth] !16').wt(.3).wtenv(.3).unison(2) — wavetable layer for body, saw for cut, two unison voices",
+      "diode('4:.4') is the secret sauce filter — two-param diode emulator gives the acid bark",
+      "lpenv lives on a slider — one knob shapes the whole acid sweep",
+      "high resonance (lpq 12+) is mandatory; without it the saw is just a saw",
+      "distort('2.2:.3') gives the fog-horn timbre — two-param distortion, not single",
+      "the kick ducks the orbits the lead and chord live on, often just '3:4' — short list, no over-pumping",
+      "fog horn is a supersaw on beat(2,32).slow(2) — sparse, very long release, FM with non-integer harmonic 2.04 for chaos",
+      "FM amount can be a time-modulated pattern: fm(time.mod('<1 _ _ 2>')) — chaos that breathes",
+      "white-noise riser uses dec(tri.fast(4).mul(.22)) — decay envelope driven by a fast triangle wave scaled down",
+      "the master is trimmed with all(x => x.mul(postgain(1.3))) at the end, never per-track",
+      "assign reusable voices to const: 'const bass = ...' and 'const ld = ...' — then compose them with pk",
+      "pk(bass, ld, \"<[0 _ _ 1]!3 [0 1]>\") is the killer composition move: a pattern of indexes picks which voice plays each step",
+      "two-step kick+snare via s(\"dbd dsd:1\".fast(2)) sounds like a proper drum bus without leaving the s() call",
+      "for max electro lead, stack .lps(.5).unison(4).dist(\"4.5:.4\").detune(rand).wt(rand) — randomized detune AND wavetable position per step"
+    ],
+    "core_layers": [
+      "sbd_kick_on_floor",
+      "duck_controller_orbits_2_3_4",
+      "irand_ribbon_saw_bass",
+      "supersaw_fog_horn_sparse",
+      "pulse_time_modulated_riser"
+    ],
+    "primary_fx": [
+      "lpf",
+      "lpenv",
+      "lpq",
+      "distort",
+      "slider",
+      "rib",
+      "irand",
+      "sub",
+      "seg",
+      "duck",
+      "duckattack",
+      "duckdepth",
+      "detune",
+      "rel",
+      "fm",
+      "fmh",
+      "dec",
+      "beat",
+      "slow",
+      "orbit"
+    ],
+    "mutation_rules": [
+      "kick + duck controller are completely stable — they are the floor",
+      "bass moves by mutating the rib seed (e.g. 46 -> 47) rather than the irand range",
+      "lpenv slider is the main live knob — set it, sweep it, set it",
+      "fog horn fires once every 32 beats — never more dense than that",
+      "riser fm(time)/fmh(time) is self-evolving; don't touch it once placed"
+    ],
+    "safety_rules": [
+      "control.duck stays gain 0",
+      "distort('2.2:.3') is at the edge of safe; do not raise without also lowering bass gain",
+      "lpq above 18 starts self-oscillating — engine caps it",
+      "respect the destructive-op gate: snapshot before muting the bass"
+    ],
+    "credits": [
+      "2 Minute Deep Acid in Strudel (from scratch) — on-screen code shows irand/sub/seg/rib chain, supersaw fog horn, pulse FM riser"
+    ]
+  },
+  "arp_chamber": {
+    "tempo_range": [80, 110],
+    "who_uses_it": [
+      "keyboardists discovering live coding",
+      "Strudel Arpeggios and Layering Sounds recipe followers",
+      "chamber-music-inflected live coders"
+    ],
+    "what_they_believe": [
+      "chord-as-list is the unit: note(\"c eb g c4\").clip(2)",
+      "always layer at least two voices (saw + square, or two detuned saws)",
+      "off(1/8, x => x.add(7)) is the cheapest counterpoint",
+      "ADSR shapes the voice more than the wave does",
+      "drums are optional — a walking arp and a pad will fill four minutes"
+    ],
+    "core_layers": [
+      "primary_arp",
+      "counter_arp_off_delay",
+      "harmony_pad_bed",
+      "walking_bass",
+      "detuned_sub_or_oscillator_layer"
+    ],
+    "primary_fx": ["attack", "decay", "sustain", "release", "delay", "room", "pan", "lpf", "lpenv"],
+    "mutation_rules": [
+      "arp note set moves on 8-bar boundaries",
+      "counter_arp is the same root but offset and panned opposite",
+      "pad chord sequence changes every 16 bars",
+      "bass walks within the chord's scale degrees"
+    ],
+    "safety_rules": [
+      "if a chord becomes dissonant, prefer rollback over manual repair",
+      "off-counter voice gain ≤ primary arp gain",
+      "no destructive remove of harmony_pad while arp is active — collapse the chord first"
+    ]
+  }
+}
